@@ -5,9 +5,17 @@ import { Database, CheckCircle, XCircle, FileStack } from 'lucide-react'
 export default function StatsBar({ refresh }) {
   const [stats, setStats] = useState(null)
 
-  useEffect(() => {
+useEffect(() => {
+  const fetchStats = () => {
     getStats().then(r => setStats(r.data)).catch(() => {})
-  }, [refresh])
+  }
+
+  fetchStats()
+
+  const interval = setInterval(fetchStats, 3000) // every 3 sec
+
+  return () => clearInterval(interval)
+}, [refresh])
 
   if (!stats) return null
 

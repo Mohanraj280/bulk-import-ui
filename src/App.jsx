@@ -30,11 +30,20 @@ export default function App() {
     setTab('upload')
   }
 
-  const handleDeleted = (jobId) => {
-    setJobIds(prev => prev.filter(id => id !== jobId))
-    if (activeJobId === jobId) setActiveJobId(jobIds.find(id => id !== jobId) || null)
-    setStatsRefresh(n => n + 1)
-  }
+const handleDeleted = (jobId) => {
+  setJobIds(prev => {
+    const updated = prev.filter(id => id !== jobId)
+
+    // Fix active job inside same state cycle
+    setActiveJobId(current =>
+      current === jobId ? (updated[0] || null) : current
+    )
+
+    return updated
+  })
+
+  setStatsRefresh(n => n + 1)
+}
 
   return (
     <div className="app">
